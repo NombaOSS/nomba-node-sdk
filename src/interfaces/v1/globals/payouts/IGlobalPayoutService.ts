@@ -113,5 +113,5 @@ export interface IGlobalPayoutService {
 	 * @returns The transaction's current state.
 	 * @throws {NombaError} `transactionId` is not found, or the request failed.
 	 */
-	getTransaction(transactionId: string): Promise<PayoutTransaction>;
+	fetchTransaction(transactionId: string): Promise<PayoutTransaction>;
 }

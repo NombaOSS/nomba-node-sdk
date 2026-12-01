@@ -68,7 +68,7 @@ export class RequeryService implements IRequeryService {
 	 * @returns The transaction's current details and status.
 	 * @throws {NombaError} The session was not found, or the call failed.
 	 */
-	async requeryBySession(sessionId: string): Promise<Transaction> {
+	async fetchTransactionBySessionId(sessionId: string): Promise<Transaction> {
 		return this.http.request(
 			"GET",
 			`/v1/transactions/requery/${pathId(sessionId)}`,

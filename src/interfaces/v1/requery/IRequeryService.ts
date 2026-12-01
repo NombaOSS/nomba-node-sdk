@@ -35,5 +35,5 @@ export interface IRequeryService {
 	 * @returns The matching transaction.
 	 * @throws {NombaError} No matching transaction, or the lookup was rejected.
 	 */
-	requeryBySession(sessionId: string): Promise<Transaction>;
+	fetchTransactionBySessionId(sessionId: string): Promise<Transaction>;
 }

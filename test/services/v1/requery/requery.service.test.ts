@@ -60,8 +60,8 @@ test("fetchSubAccountTransaction puts the sub account id in the path", async () 
 	});
 });
 
-test("requeryBySession uses the session id in the path", async () => {
-	await nomba.requery.requeryBySession("session/1");
+test("fetchTransactionBySessionId uses the session id in the path", async () => {
+	await nomba.requery.fetchTransactionBySessionId("session/1");
 	expect(apiCall()).toEqual({
 		url: "https://api.nomba.com/v1/transactions/requery/session%2F1",
 		method: "GET",
@@ -74,9 +74,9 @@ test.each(["", ".", ".."])(
 		await expect(
 			nomba.requery.fetchSubAccountTransaction(bad, { transactionRef: "tx-1" }),
 		).rejects.toThrow("Invalid id");
-		await expect(nomba.requery.requeryBySession(bad)).rejects.toThrow(
-			"Invalid id",
-		);
+		await expect(
+			nomba.requery.fetchTransactionBySessionId(bad),
+		).rejects.toThrow("Invalid id");
 		expect(fetchMock).not.toHaveBeenCalled();
 	},
 );

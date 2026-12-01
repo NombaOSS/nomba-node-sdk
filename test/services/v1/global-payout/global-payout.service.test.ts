@@ -77,7 +77,7 @@ test("read endpoints hit their documented paths and queries", async () => {
 		countryIsoCode: "US",
 	});
 	await nomba.globalPayout.paymentMethods({ destinationCountryIsoCode: "CA" });
-	await nomba.globalPayout.getTransaction("01kj9");
+	await nomba.globalPayout.fetchTransaction("01kj9");
 	const base = "https://api.nomba.com/v1";
 	expect([0, 1, 2, 3, 4, 5, 6, 7].map((n) => apiCall(n).url)).toEqual([
 		`${base}/global-payout/exchange-rates?from=EUR&to=USD`,

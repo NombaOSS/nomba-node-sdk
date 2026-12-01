@@ -209,7 +209,7 @@ export class GlobalPayoutService implements IGlobalPayoutService {
 	 * @returns The transaction's current state.
 	 * @throws {NombaError} `transactionId` is not found, or the request failed.
 	 */
-	async getTransaction(transactionId: string): Promise<PayoutTransaction> {
+	async fetchTransaction(transactionId: string): Promise<PayoutTransaction> {
 		return this.http.request(
 			"GET",
 			`/v1/global-payout/transactions/${pathId(transactionId)}`,

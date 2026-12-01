@@ -29,9 +29,9 @@ describe("IRequeryService return types match the documented response shapes", ()
 		>().returns.resolves.toEqualTypeOf<Transaction>();
 	});
 
-	test("requeryBySession", () => {
+	test("fetchTransactionBySessionId", () => {
 		expectTypeOf<
-			IRequeryService["requeryBySession"]
+			IRequeryService["fetchTransactionBySessionId"]
 		>().returns.resolves.toEqualTypeOf<Transaction>();
 	});
 });

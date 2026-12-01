@@ -227,7 +227,7 @@ A `status` of `PENDING_BILLING` means the transfer is still processing: wait for
 |---|---|---|
 | `fetchParentTransaction(lookup)` | `GET /v1/transactions/accounts/single` | |
 | `fetchSubAccountTransaction(subAccountId, lookup)` | `GET /v1/transactions/accounts/{subAccountId}/single` | |
-| `requeryBySession(sessionId)` | `GET /v1/transactions/requery/{sessionId}` | Bank transfers; wallet transfers have no session ID |
+| `fetchTransactionBySessionId(sessionId)` | `GET /v1/transactions/requery/{sessionId}` | Bank transfers; wallet transfers have no session ID |
 
 ### Bill lookups (version 1)
 
@@ -317,7 +317,7 @@ For both airtime and data, `network` is `GLO`, `MTN`, `9MOBILE` or `AIRTEL` (low
 |---|---|---|
 | `inflowProviders()` | `GET /v1/global-collection/drc/inflow/providers` | Use `code` as `topupVendor` |
 | `initiateInflow(params)` | `POST /v1/global-collection/inflow/initiate` | `idempotencyKey` required in body; prompts the customer to approve on their phone |
-| `getTransaction(transactionReference)` | `GET /v1/global-collection/transactions/{transactionId}` | `PENDING_APPROVAL` can still settle later |
+| `fetchTransaction(transactionReference)` | `GET /v1/global-collection/transactions/{transactionId}` | `PENDING_APPROVAL` can still settle later |
 
 ### Global payout
 
@@ -331,7 +331,7 @@ For both airtime and data, `network` is `GLO`, `MTN`, `9MOBILE` or `AIRTEL` (low
 | `paymentMethods({ destinationCountryIsoCode?, ... })` | `GET /v1/global-payout/payment-methods` | The fields each corridor requires |
 | `authorizeTransfer(params)` | `POST /v1/global-payout/transfer/authorize` | `idempotencyKey` required in body; cross-border transfer |
 | `authorizeExchange(params)` | `POST /v1/global-payout/exchange/authorize` | `idempotencyKey` required in body; between your own wallets |
-| `getTransaction(wtTransactionId)` | `GET /v1/global-payout/transactions/{transactionId}` | |
+| `fetchTransaction(wtTransactionId)` | `GET /v1/global-payout/transactions/{transactionId}` | |
 
 ### Webhook troubleshooting
 
@@ -408,7 +408,7 @@ const payout = await nomba.globalPayout.authorizeTransfer({
   idempotencyKey: "payout-ke-9981", // required; use a stable key for safe retries
 });
 
-const status = await nomba.globalPayout.getTransaction(payout.wtTransactionId);
+const status = await nomba.globalPayout.fetchTransaction(payout.wtTransactionId);
 ```
 
 Call `nomba.globalPayout.paymentMethods({ destinationCountryIsoCode })` first to see which fields a corridor requires.
@@ -428,7 +428,7 @@ const inflow = await nomba.globalCollections.initiateInflow({
 });
 
 // Poll for status or wait for webhook
-const status = await nomba.globalCollections.getTransaction(inflow.transactionReference);
+const status = await nomba.globalCollections.fetchTransaction(inflow.transactionReference);
 ```
 
 ## Webhooks

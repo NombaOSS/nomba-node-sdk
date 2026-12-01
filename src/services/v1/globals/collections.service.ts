@@ -70,7 +70,9 @@ export class GlobalCollectionsService implements IGlobalCollectionsService {
 	 * @returns The transaction's current state.
 	 * @throws {NombaError} `transactionId` is not found, or the request failed.
 	 */
-	async getTransaction(transactionId: string): Promise<CollectionTransaction> {
+	async fetchTransaction(
+		transactionId: string,
+	): Promise<CollectionTransaction> {
 		return this.http.request(
 			"GET",
 			`/v1/global-collection/transactions/${pathId(transactionId)}`,
