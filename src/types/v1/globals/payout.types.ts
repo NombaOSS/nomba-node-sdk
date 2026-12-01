@@ -151,7 +151,7 @@ export type Conversion = {
 };
 
 export type PayoutResult = {
-	/** Pass to `getTransaction`. */
+	/** Pass to `fetchTransaction`. */
 	wtTransactionId: string;
 	coreTransactionId?: string;
 	/** A replay returns the current status, which may still be PROCESSING; use the webhook for the outcome. */

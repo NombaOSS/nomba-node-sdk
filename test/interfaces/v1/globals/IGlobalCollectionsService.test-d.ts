@@ -37,9 +37,9 @@ describe("IGlobalCollectionsService return types match the documented response s
 		>().returns.resolves.toEqualTypeOf<InflowResult>();
 	});
 
-	test("getTransaction", () => {
+	test("fetchTransaction", () => {
 		expectTypeOf<
-			IGlobalCollectionsService["getTransaction"]
+			IGlobalCollectionsService["fetchTransaction"]
 		>().returns.resolves.toEqualTypeOf<CollectionTransaction>();
 	});
 });

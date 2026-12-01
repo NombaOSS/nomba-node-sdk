@@ -27,7 +27,7 @@ export type InflowProvider = {
 };
 
 export type InflowResult = {
-	/** Pass to `getTransaction`. */
+	/** Pass to `fetchTransaction`. */
 	transactionReference: string;
 	/** e.g. PENDING. */
 	status: string;

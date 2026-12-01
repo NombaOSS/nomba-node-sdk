@@ -53,9 +53,9 @@ const inflow = {
 	idempotencyKey: "my-key-123",
 };
 
-test("inflowProviders and getTransaction hit their documented paths", async () => {
+test("inflowProviders and fetchTransaction hit their documented paths", async () => {
 	await nomba.globalCollections.inflowProviders();
-	await nomba.globalCollections.getTransaction("a822e327");
+	await nomba.globalCollections.fetchTransaction("a822e327");
 	expect(apiCall(0).url).toBe(
 		"https://api.nomba.com/v1/global-collection/drc/inflow/providers",
 	);
@@ -90,8 +90,8 @@ test("initiateInflow uses the caller's key, and an unknown outcome reports it", 
 	expect(apiCall().body.idempotencyKey).toBe("mine");
 });
 
-test("getTransaction rejects ids that would change the endpoint", async () => {
-	await expect(nomba.globalCollections.getTransaction("..")).rejects.toThrow(
+test("fetchTransaction rejects ids that would change the endpoint", async () => {
+	await expect(nomba.globalCollections.fetchTransaction("..")).rejects.toThrow(
 		"Invalid id",
 	);
 });

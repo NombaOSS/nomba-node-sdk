@@ -89,9 +89,9 @@ describe("IGlobalPayoutService return types match the documented response shapes
 		>().resolves.toEqualTypeOf<PayoutResult>();
 	});
 
-	test("getTransaction", () => {
+	test("fetchTransaction", () => {
 		expectTypeOf<
-			IGlobalPayoutService["getTransaction"]
+			IGlobalPayoutService["fetchTransaction"]
 		>().returns.resolves.toEqualTypeOf<PayoutTransaction>();
 	});
 });

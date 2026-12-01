@@ -34,5 +34,5 @@ export interface IGlobalCollectionsService {
 	 * @returns The transaction's current state.
 	 * @throws {NombaError} `transactionId` is not found, or the request failed.
 	 */
-	getTransaction(transactionId: string): Promise<CollectionTransaction>;
+	fetchTransaction(transactionId: string): Promise<CollectionTransaction>;
 }
