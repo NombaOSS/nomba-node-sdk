@@ -8,7 +8,7 @@ import type { OutcomeEvent, OutcomeHandlers } from "./outcome.types.js";
 
 export type Environment = "production" | "sandbox";
 
-export type HttpMethod = "GET" | "POST" | "PUT" | "DELETE";
+export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 export type Query = Record<string, string | number | boolean | undefined>;
 

@@ -6,8 +6,6 @@
 export type CreateVirtualAccountParams = {
 	/** Your unique reference for the account. 16 to 64 characters. */
 	accountRef: string;
-	/** 8 to 64 characters. */
-	accountName: string;
 	/** The guide lists it as required; the API spec does not list it. */
 	currency?: "NGN";
 	/** Defaults to the parent account's BVN. */
@@ -22,7 +20,22 @@ export type CreateVirtualAccountParams = {
 	callbackUrl?: string;
 	/** Reject inflows whose sender name doesn't match `accountName` (name order is ignored). Sends a `payment_failed` webhook and reverses the funds per the sending bank's policy. */
 	restrictInflowToAccountName?: boolean;
-};
+} & (
+	| {
+			/** 8 to 64 characters. Required unless `merchantCustomerRef` is sent. */
+			accountName: string;
+			merchantCustomerRef?: string;
+	  }
+	| {
+			/** If sent, it must still be valid, but the customer's name is used. */
+			accountName?: string;
+			/**
+			 * The `customerReference` of a customer who is `ACTIVE` and on KYC `LEVEL_ONE` or above. The
+			 * account is named after them and can't be renamed. Some businesses must always send it.
+			 */
+			merchantCustomerRef: string;
+	  }
+);
 
 export type UpdateVirtualAccountParams = {
 	/** 8 to 64 characters. Advised in the webhook after the update. */

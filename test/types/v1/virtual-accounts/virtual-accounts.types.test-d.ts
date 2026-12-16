@@ -10,9 +10,23 @@ import type { RequiredKeys } from "../../../type-helpers.js";
 
 describe("virtual-accounts.types", () => {
 	test("CreateVirtualAccountParams required fields", () => {
-		expectTypeOf<RequiredKeys<CreateVirtualAccountParams>>().toEqualTypeOf<
-			"accountRef" | "accountName"
-		>();
+		expectTypeOf<
+			RequiredKeys<CreateVirtualAccountParams>
+		>().toEqualTypeOf<"accountRef">();
+	});
+
+	test("CreateVirtualAccountParams needs accountName or merchantCustomerRef", () => {
+		expectTypeOf<{
+			accountRef: string;
+			accountName: string;
+		}>().toExtend<CreateVirtualAccountParams>();
+		expectTypeOf<{
+			accountRef: string;
+			merchantCustomerRef: string;
+		}>().toExtend<CreateVirtualAccountParams>();
+		expectTypeOf<{
+			accountRef: string;
+		}>().not.toExtend<CreateVirtualAccountParams>();
 	});
 
 	test("UpdateVirtualAccountParams required fields", () => {

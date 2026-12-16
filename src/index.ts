@@ -17,6 +17,7 @@ export type * from "./interfaces/v1/betting/index.js";
 export type * from "./interfaces/v1/cable/index.js";
 export type * from "./interfaces/v1/charge/IChargeService.js";
 export type * from "./interfaces/v1/checkout/ICheckoutService.js";
+export type * from "./interfaces/v1/customers/ICustomersService.js";
 export type * from "./interfaces/v1/data/index.js";
 export type * from "./interfaces/v1/direct-debits/IDirectDebitsService.js";
 export type * from "./interfaces/v1/electricity/index.js";
@@ -69,6 +70,8 @@ export {
 	CheckoutService,
 	CheckoutService as Checkout,
 } from "./services/v1/checkout/checkout.service.js";
+// Customers
+export { CustomersService } from "./services/v1/customers/customers.service.js";
 export { DataService } from "./services/v1/data/data.service.js";
 // DirectDebits
 export {
@@ -128,6 +131,7 @@ export type * from "./types/v1/betting/betting.types.js";
 export type * from "./types/v1/cable/cable.types.js";
 export type * from "./types/v1/charge/charge.types.js";
 export type * from "./types/v1/checkout/checkout.types.js";
+export type * from "./types/v1/customers/customers.types.js";
 export type * from "./types/v1/data/data.types.js";
 export type * from "./types/v1/direct-debits/direct-debits.types.js";
 export type * from "./types/v1/electricity/electricity.types.js";

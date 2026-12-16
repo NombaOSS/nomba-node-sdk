@@ -77,6 +77,17 @@ test("createForSubAccount puts the sub account id in the path", async () => {
 	expect(apiCall().body).toEqual(params);
 });
 
+test("create can name the account after a customer instead of sending accountName", async () => {
+	fetchMock.mockResolvedValueOnce(ok({}));
+	const body = {
+		accountRef: "va-cust-10293-01",
+		merchantCustomerRef: "cust-10293",
+		currency: "NGN" as const,
+	};
+	await nomba.virtualAccounts.create(body);
+	expect(apiCall().body).toEqual(body);
+});
+
 test("get, update and expire use the identifier path with the right methods", async () => {
 	fetchMock.mockImplementation(async () => ok({}));
 	await nomba.virtualAccounts.get("REF 1");

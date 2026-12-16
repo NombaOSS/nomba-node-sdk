@@ -84,6 +84,13 @@ test("a mutating call is NOT retried on a 5xx; it fails after one attempt", asyn
 	expect(apiCalls()).toHaveLength(1);
 });
 
+test("PATCH counts as a mutating call: it is NOT retried on a 5xx", async () => {
+	fetchMock.mockResolvedValueOnce(fail(503));
+	const err = await caught(nomba.request("PATCH", "/v1/x", { body: { a: 1 } }));
+	expect(err).toBeInstanceOf(OutcomeUnknownError);
+	expect(apiCalls()).toHaveLength(1);
+});
+
 test("a mutating call is NOT retried on a network error or a timeout", async () => {
 	fetchMock.mockRejectedValueOnce(new TypeError("fetch failed"));
 	const networkErr = await caught(post());

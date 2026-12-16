@@ -11,7 +11,7 @@ TypeScript/Node.js client for [Nomba's](https://nomba.com) payments and banking 
 [![npm](https://img.shields.io/npm/v/@nomba/node-sdk)](https://www.npmjs.com/package/@nomba/node-sdk)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-- Checkout, transfers, virtual accounts, direct debits, terminals, electricity, cable TV, betting, airtime and data, cross-border payouts and collections, webhooks, and account/transaction lookups.
+- Checkout, transfers, virtual accounts, customers and KYC, direct debits, terminals, electricity, cable TV, betting, airtime and data, cross-border payouts and collections, webhooks, and account/transaction lookups.
 - Built for production use: automatic token management, safe retries, idempotent mutations, and cursor pagination.
 - Requires Node.js **22** or newer (see `.nvmrc`) and a Nomba account with API credentials (`clientId`, `clientSecret`, `accountId`) from the [Nomba dashboard](https://nomba.com).
 
@@ -99,6 +99,7 @@ Every resource hangs off the client (`nomba.<resource>`), and every method maps 
 |---|---|
 | [`nomba.accounts`](#accounts) | Parent and sub-account details, balances, assigned terminals |
 | [`nomba.virtualAccounts`](#virtual-accounts) | Create, update, expire, look up and list virtual accounts |
+| [`nomba.customers`](#customers) | Your own customers: KYC, customer accounts and their limits |
 | [`nomba.checkout`](#checkout) | Hosted checkout orders, refunds, tokenized cards |
 | [`nomba.charge`](#charge) | Custom card payment flow: card details, OTP, saved cards, pay by transfer |
 | [`nomba.transfers`](#transfers) | Bank list, account lookup, bank and wallet transfers |
@@ -143,12 +144,28 @@ Token handling is automatic, but the client exposes it directly too:
 
 | Method | Endpoint | Notes |
 |---|---|---|
-| `create(params)` | `POST /v1/accounts/virtual` | |
+| `create(params)` | `POST /v1/accounts/virtual` | Send `accountName`, or `merchantCustomerRef` to name it after a [customer](#customers) |
 | `createForSubAccount(subAccountId, params)` | `POST /v1/accounts/virtual/{subAccountId}` | Funds land in that sub account |
 | `get(identifier)` | `GET /v1/accounts/virtual/{identifier}` | `identifier` is the `accountRef` or the account number |
 | `update(identifier, params)` | `PUT /v1/accounts/virtual/{identifier}` | |
 | `expire(identifier)` | `DELETE /v1/accounts/virtual/{identifier}` | Stops the account accepting payments |
 | `list(filter?, page?)` / `iterate(filter?, page?)` | `POST /v1/accounts/virtual/list` | Paginated |
+
+### Customers
+
+| Method | Endpoint | Notes |
+|---|---|---|
+| `create(params)` | `POST /v1/customers` | Safe to repeat with the same `customerReference` and details |
+| `list(params?)` / `iterate(params?)` | `GET /v1/customers` | Paginated, at most 100 per page; closed customers are not listed |
+| `get(customerId)` | `GET /v1/customers/{customerId}` | Takes Nomba's `customerId`, not your `customerReference` |
+| `update(customerId, params)` | `PATCH /v1/customers/{customerId}` | `email` and `phone` only; `""` clears one |
+| `close(customerId)` | `DELETE /v1/customers/{customerId}` | Permanent. Refused while the customer account has a balance |
+| `submitKyc(customerId, params)` | `POST /v1/customers/{customerId}/kyc` | **Charges a fee per ID checked.** A failed check resolves: read each submission's `status` |
+| `getKyc(customerId)` | `GET /v1/customers/{customerId}/kyc` | Every check and its fee |
+| `createAccount(customerId)` | `POST /v1/customers/{customerId}/wallet` | Needs `LEVEL_TWO`, and Customer Accounts enabled for your business |
+| `getAccountLimits(customerId)` | `GET /v1/customers/{customerId}/wallet/limits` | |
+| `setAccountLimits(customerId, product, limits)` | `PUT /v1/customers/{customerId}/wallet/limits/{product}` | Replaces all limits for `TRANSFER` or `VAS`; raising one takes 24 hours |
+| `removeAccountLimits(customerId, product)` | `DELETE /v1/customers/{customerId}/wallet/limits/{product}` | Returns `undefined` when removed at once |
 
 ### Checkout
 
@@ -360,6 +377,36 @@ for await (const account of nomba.virtualAccounts.iterate({ resourceAcquired: tr
 }
 ```
 
+### Customer with their own account
+
+```ts
+const customer = await nomba.customers.create({
+  customerReference: "cust-10293", // yours; stays with this customer for good
+  customerName: "Ada Grace Obi", // must match their BVN and NIN
+  email: "ada.obi@example.com",
+  phone: "08012345678",
+  customerType: "INDIVIDUAL",
+});
+
+const kyc = await nomba.customers.submitKyc(customer.customerId, {
+  dateOfBirth: "1994-03-21",
+  bvn: "22212345678",
+  nin: "12345678901",
+});
+
+if (kyc.customer.kycLevel === "LEVEL_TWO") {
+  const { customerAccountId } = await nomba.customers.createAccount(customer.customerId);
+
+  // A customer account is a sub-account: use its ID anywhere a subAccountId is accepted.
+  await nomba.virtualAccounts.createForSubAccount(customerAccountId!, {
+    accountRef: "va-cust-10293-01",
+    merchantCustomerRef: "cust-10293", // named after the customer
+  });
+} else {
+  console.log(kyc.message); // what failed and what to send next
+}
+```
+
 ### Bank transfer
 
 ```ts
@@ -567,6 +614,13 @@ await nomba.globalPayout.authorizeTransfer({
 
 After an `OutcomeUnknownError`, retry with `err.idempotencyKey`. If you change anything about the payment, use a new key.
 
+### Customers
+
+After an `OutcomeUnknownError`, `create`, `close` and `createAccount` are safe to repeat with the same arguments: Nomba returns the existing result. For the others, look before you repeat:
+
+- **`submitKyc`**: call `getKyc` first. An ID that passed is never charged again, but one that failed is.
+- **`setAccountLimits` / `removeAccountLimits`**: call `getAccountLimits` first. Repeating a raise restarts its 24-hour wait.
+
 ### Checkout, Charge, and Direct Debits
 
 These operations track an idempotency key **internally only** — for error reporting (`OutcomeUnknownError.idempotencyKey`) and the `onOutcome` hook. The key is **not sent to Nomba** and does not affect server-side behavior.
@@ -593,6 +647,7 @@ Where the Nomba docs are unclear or contradict themselves, the SDK makes a docum
 - **`v1.data.buyData`:** a `"202"` (processing) answer is unconfirmed, because it's only documented for airtime.
 - **`transactions.listVirtualAccountTransactions`** and **`webhooks.eventLogs`/`events`:** return the first page only, because the docs don't name the paging parameter.
 - **`verifyWebhook`:** doesn't reject old timestamps yet.
+- **Customers:** which response fields are always present follows the guide's full example, because the reference marks none as required. `createdAt` and `updatedAt` have no documented time zone.
 - **Direct debits:** the accepted `frequency` values and the `startDate`/`endDate` response format differ between the API reference and the guide. The types accept both.
 
 ## Environments
