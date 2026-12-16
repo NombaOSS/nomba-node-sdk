@@ -405,6 +405,8 @@ export class HttpClient implements IHttpClient {
 						res.status,
 						typeof code === "string" ? code : String(res.status),
 						(json?.[descriptionField] as string | undefined) ?? res.statusText,
+						// An auth body can carry tokens, which must never reach an error.
+						res.ok || path.startsWith("/v1/auth/") ? undefined : json?.data,
 					);
 				}
 				return (envelope ? { code, data: json.data } : json.data) as T;

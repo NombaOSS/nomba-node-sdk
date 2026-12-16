@@ -281,3 +281,27 @@ test("hooks never see the email or phone a list is filtered by", async () => {
 	await client.customers.list({ email: "ada@example.com", phone: "0801" });
 	expect(paths.slice(-2)).toEqual(["/v1/customers", "/v1/customers"]);
 });
+
+test("createAccount's 422 carries the documented tier limit in err.data", async () => {
+	const data = {
+		errorCode: "customer_account_limit_exceeded",
+		product: "customer_accounts",
+		tier: "STARTER",
+		limit: 50,
+		used: 50,
+	};
+	const description =
+		"Limit of 50 active customer accounts on the Starter tier reached.";
+	fetchMock.mockResolvedValueOnce(
+		new Response(JSON.stringify({ code: "422", description, data }), {
+			status: 422,
+		}),
+	);
+	await expect(nomba.customers.createAccount(ID)).rejects.toMatchObject({
+		name: "NombaError",
+		status: 422,
+		code: "422",
+		description,
+		data,
+	});
+});

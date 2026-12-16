@@ -255,6 +255,43 @@ test("a failed refreshToken never leaks the refresh token in the thrown error", 
 	expect(JSON.stringify(err)).not.toContain(token(1).refresh_token);
 });
 
+test.each(["/v1/auth/token/issue", "/v1/auth/token/refresh"])(
+	"an error body's data never reaches the error for %s, since it can hold tokens",
+	async (path) => {
+		fetchMock
+			.mockResolvedValueOnce(ok(token(1)))
+			.mockResolvedValueOnce(
+				new Response(
+					JSON.stringify({ code: "400", description: "no", data: token(2) }),
+					{ status: 400 },
+				),
+			);
+		const err = await new Nomba(opts)
+			.request<never>("POST", path)
+			.catch((e) => e);
+		expect(err).toMatchObject({ name: "NombaError", status: 400 });
+		expect(err.data).toBeUndefined();
+		expect(JSON.stringify(err)).not.toContain(token(2).access_token);
+		expect(JSON.stringify(err)).not.toContain(token(2).refresh_token);
+	},
+);
+
+test("a 2xx with a failure code does not put its data on the error", async () => {
+	fetchMock
+		.mockResolvedValueOnce(ok(token(1)))
+		.mockResolvedValueOnce(
+			new Response(
+				JSON.stringify({ code: "99", description: "x", data: { bvn: "1" } }),
+				{ status: 200 },
+			),
+		);
+	const err = await new Nomba(opts)
+		.request<never>("GET", "/v1/x")
+		.catch((e) => e);
+	expect(err).toMatchObject({ name: "NombaError", code: "99" });
+	expect(err.data).toBeUndefined();
+});
+
 test("a non-JSON error response throws NombaError with the HTTP status", async () => {
 	fetchMock.mockResolvedValueOnce(
 		new Response("<html>bad gateway</html>", {

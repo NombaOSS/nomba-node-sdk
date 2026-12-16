@@ -157,6 +157,20 @@ export type CustomerKycHistory = {
 	submissions: CustomerKycSubmission[];
 };
 
+/** `NombaError.data` when `createAccount` fails with 422: your tier's customer account limit was reached. */
+export type CustomerAccountCountLimit = {
+	/** Active customer accounts, or new ones per day (resets at midnight Lagos time). */
+	errorCode:
+		| "customer_account_limit_exceeded"
+		| "customer_account_daily_limit_exceeded";
+	/** e.g. "customer_accounts" */
+	product: string;
+	/** e.g. "STARTER" */
+	tier: string;
+	limit: number;
+	used: number;
+};
+
 /** Amounts are in naira. A limit left out or `null` means no limit at that level. */
 export type CustomerAccountLimits = {
 	perTransactionLimit?: number | null;
