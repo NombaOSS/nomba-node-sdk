@@ -9,6 +9,7 @@ import type { IBettingService } from "./interfaces/v1/betting/index.js";
 import type { ICableService } from "./interfaces/v1/cable/index.js";
 import type { IChargeService } from "./interfaces/v1/charge/index.js";
 import type { ICheckoutService } from "./interfaces/v1/checkout/index.js";
+import type { ICustomersService } from "./interfaces/v1/customers/index.js";
 import type { IDataService } from "./interfaces/v1/data/index.js";
 import type { IDirectDebitsService } from "./interfaces/v1/direct-debits/index.js";
 import type { IElectricityService } from "./interfaces/v1/electricity/index.js";
@@ -32,6 +33,7 @@ import { BettingService } from "./services/v1/betting/betting.service.js";
 import { CableService } from "./services/v1/cable/cable.service.js";
 import { ChargeService } from "./services/v1/charge/charge.service.js";
 import { CheckoutService } from "./services/v1/checkout/checkout.service.js";
+import { CustomersService } from "./services/v1/customers/customers.service.js";
 import { DataService } from "./services/v1/data/data.service.js";
 import { DirectDebitsService } from "./services/v1/direct-debits/direct-debits.service.js";
 import { ElectricityService } from "./services/v1/electricity/electricity.service.js";
@@ -62,6 +64,7 @@ import type {
 export class Nomba {
 	readonly accounts: IAccountsService;
 	readonly virtualAccounts: IVirtualAccountsService;
+	readonly customers: ICustomersService;
 	readonly checkout: ICheckoutService;
 	readonly charge: IChargeService;
 	readonly transfers: ITransfersService;
@@ -95,6 +98,7 @@ export class Nomba {
 		this.#http = http;
 		this.accounts = new AccountsService(http);
 		this.virtualAccounts = new VirtualAccountsService(http);
+		this.customers = new CustomersService(http);
 		this.checkout = new CheckoutService(http);
 		this.charge = new ChargeService(http);
 		this.transfers = new TransfersService(http);
