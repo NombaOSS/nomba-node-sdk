@@ -18,6 +18,8 @@ export class NombaError extends Error {
 		readonly status: number,
 		readonly code: string,
 		readonly description: string,
+		/** The error body's `data`, when a non-2xx response has one. Never set for auth calls. */
+		readonly data?: unknown,
 	) {
 		super(`[${code}] ${description}`);
 		this.name = "NombaError";

@@ -572,7 +572,7 @@ try {
 }
 ```
 
-- **`NombaError`** — a definite, non-2xx (or non-"00" body code) response. Safe to treat as "did not happen."
+- **`NombaError`** — a definite, non-2xx (or non-"00" body code) response. Safe to treat as "did not happen." `err.data` holds the error body's `data` when there is one, e.g. a `CustomerAccountCountLimit` when `customers.createAccount` fails with `422`.
 - **`TokenError`** — getting or renewing the access token failed, so the request was never sent and nothing happened on Nomba's side. `err.cause` holds the underlying error. It is never reported as a pending payment.
 - **`IdempotencyKeyAbsentError`** — a money-moving operation was attempted without a valid idempotency key. The SDK refuses to generate random keys for these operations to prevent double disbursement. Provides `err.field` (the required field name, e.g. `"merchantTxRef"` or `"idempotencyKey"`) and `err.path` (the endpoint).
 - **`UnconfirmedOutcomeError`** — a money-moving call got a pending result (documented or undocumented) without an `onPending` closure to handle it. Also thrown when the `code` or `data.status` isn't documented for that endpoint (`err.reason` says which). Treat it as pending: wait for the webhook or requery. It carries `code`, `status`, `data` and `idempotencyKey`.
