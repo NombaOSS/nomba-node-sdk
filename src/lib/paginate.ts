@@ -14,17 +14,17 @@
 
 /**
  * Yields every item across pages. Per the docs, keep requesting with the returned `cursor`
- * until the API returns none. Lazy: a page is fetched only when the previous one is consumed.
+ * until the API returns none ("", null or absent). Lazy: a page is fetched only when the previous one is consumed.
  */
 export async function* paginate<T>(
 	fetchPage: (
 		cursor: string | undefined,
-	) => Promise<{ results: T[]; cursor: string }>,
+	) => Promise<{ results: T[]; cursor?: string | null }>,
 ): AsyncGenerator<T> {
 	let cursor: string | undefined;
 	do {
 		const page = await fetchPage(cursor);
 		yield* page.results;
-		cursor = page.cursor;
+		cursor = page.cursor ?? undefined;
 	} while (cursor);
 }
