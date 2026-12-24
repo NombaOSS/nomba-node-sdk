@@ -27,15 +27,17 @@ export class BettingService implements IBettingService {
 
 	/**
 	 * `GET /v1/bill/betting/lookup`. Validates a customer ID and returns the account name.
-	 * @param params The provider and customer ID to look up.
+	 * @param params The provider and customer ID to look up. The deprecated `bettingProvider` is sent as `providerId`.
 	 * @returns The customer's account name.
 	 * @throws {NombaError} The call failed, e.g. the customer ID is invalid.
 	 */
 	lookupCustomer(
 		params: BettingCustomerLookupParams,
 	): Promise<BettingCustomerLookupResult> {
+		const providerId =
+			"providerId" in params ? params.providerId : params.bettingProvider;
 		return this.http.request("GET", "/v1/bill/betting/lookup", {
-			query: params,
+			query: { providerId, customerId: params.customerId },
 		});
 	}
 }
