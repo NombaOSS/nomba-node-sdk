@@ -251,7 +251,7 @@ Provider lists, meter/customer lookups and data plans — no money moves here. P
 | Method | Endpoint | Notes |
 |---|---|---|
 | `getBettingProviders()` | `GET /v1/bill/betting/providers` | |
-| `lookupCustomer(params)` | `GET /v1/bill/betting/lookup` | |
+| `lookupCustomer({ providerId, customerId })` | `GET /v1/bill/betting/lookup` | `bettingProvider` is a deprecated alias for `providerId` |
 
 #### Data: `nomba.billData` (`DataService`)
 

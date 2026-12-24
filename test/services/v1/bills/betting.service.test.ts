@@ -48,16 +48,29 @@ test("getBettingProviders calls GET /v1/bill/betting/providers", async () => {
 	});
 });
 
-test("lookupCustomer calls GET /v1/bill/betting/lookup with query params", async () => {
+test("lookupCustomer sends providerId, never bettingProvider", async () => {
+	await nomba.billBetting.lookupCustomer({
+		providerId: "bet9ja",
+		customerId: "1234567890",
+	});
+	const { url, method } = apiCall();
+	expect(url).toBe(
+		`${base}/betting/lookup?providerId=bet9ja&customerId=1234567890`,
+	);
+	expect(url).not.toContain("bettingProvider=");
+	expect(method).toBe("GET");
+});
+
+test("lookupCustomer maps the deprecated bettingProvider to providerId", async () => {
 	await nomba.billBetting.lookupCustomer({
 		bettingProvider: "bet9ja",
 		customerId: "1234567890",
 	});
-	const [url] = fetchMock.mock.calls[1] as [string, RequestInit];
+	const { url } = apiCall();
 	expect(url).toBe(
-		`${base}/betting/lookup?bettingProvider=bet9ja&customerId=1234567890`,
+		`${base}/betting/lookup?providerId=bet9ja&customerId=1234567890`,
 	);
-	expect(apiCall().method).toBe("GET");
+	expect(url).not.toContain("bettingProvider=");
 });
 
 test("betting endpoints work in sandbox", async () => {

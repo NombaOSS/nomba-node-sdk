@@ -18,10 +18,17 @@ export type BettingProvidersResult = {
 	data: BettingProvider[];
 };
 
-export type BettingCustomerLookupParams = {
-	bettingProvider: string;
-	customerId: string;
-};
+export type BettingCustomerLookupParams =
+	| {
+			/** Provider id from `getBettingProviders()`, e.g. `"bet9ja"`. Sent as the `providerId` query param. */
+			providerId: string;
+			customerId: string;
+	  }
+	| {
+			/** @deprecated Use `providerId`. Nomba rejects a `bettingProvider` query param with 400. */
+			bettingProvider: string;
+			customerId: string;
+	  };
 
 export type BettingCustomerLookupResult = {
 	code: string;
